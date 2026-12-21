@@ -1,0 +1,129 @@
+/* Buri Tempo — Design Tokens (Etapa 01)
+ * Paleta editorial clara, azul oceano profundo e verde-petróleo.
+ * Contraste AA+ verificado entre texto e superfícies.
+ */
+
+:root {
+  /* Tipografia */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  /* Superfícies & Fundos */
+  --bg-canvas: #f4f7fb;
+  --bg-canvas-tint: #ebf1f8;
+  --surface-elevated: rgba(255, 255, 255, 0.9);
+  --surface-solid: #ffffff;
+  --surface-muted: #eef3f9;
+  --surface-subtle: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-dark: rgba(255, 255, 255, 0.12);
+  --surface-glass-dark-hover: rgba(255, 255, 255, 0.2);
+
+  /* Bordas */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-glass: rgba(255, 255, 255, 0.65);
+  --border-hero: rgba(255, 255, 255, 0.16);
+
+  /* Texto */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569; /* AA >= 7:1 sobre branco e >= 6:1 sobre #f4f7fb */
+  --text-subtle: #64748b; /* AA >= 4.5:1 sobre branco */
+  --text-inverse: #f8fafc;
+  --text-inverse-muted: rgba(241, 245, 249, 0.82);
+
+  /* Marca — Azul Oceano Profundo */
+  --ocean-950: #06172d;
+  --ocean-900: #0b2545;
+  --ocean-800: #133b6b;
+  --ocean-700: #1a4f8a;
+  --ocean-600: #2563a8;
+  --ocean-100: #e0ecf9;
+  --ocean-50: #f0f6fc;
+
+  /* Acento — Verde-Petróleo */
+  --teal-700: #0f766e;
+  --teal-600: #0d9488;
+  --teal-500: #14b8a6;
+  --teal-400: #2dd4bf;
+  --teal-200: #99f6e4;
+  --teal-100: #ccfbf1;
+  --teal-50: #f0fdfa;
+
+  /* Cores semânticas (sempre acompanhadas de rótulo/ícone) */
+  --color-temp: #c2410c; /* laranja-terracota legível */
+  --color-temp-soft: #ffedd5;
+  --color-rain: #0284c7;
+  --color-rain-strong: #0369a1;
+  --color-rain-soft: #e0f2fe;
+  --color-prob: #0f766e;
+  --color-prob-soft: #ccfbf1;
+
+  --status-ok-bg: #ecfdf5;
+  --status-ok-text: #065f46;
+  --status-ok-border: #a7f3d0;
+
+  --status-warn-bg: #fffbeb;
+  --status-warn-text: #92400e;
+  --status-warn-border: #fde68a;
+
+  --status-danger-bg: #fef2f2;
+  --status-danger-text: #991b1b;
+  --status-danger-border: #fecaca;
+
+  --status-info-bg: #eff6ff;
+  --status-info-text: #1e40af;
+  --status-info-border: #bfdbfe;
+
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-text: #334155;
+  --status-neutral-border: #cbd5e1;
+
+  /* Séries dos 4 modelos numéricos */
+  --model-ecmwf: #0b2545;
+  --model-gfs: #0f766e;
+  --model-icon: #b45309;
+  --model-gem: #6d28d9;
+
+  /* Raios */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Sombras em camadas sutis */
+  --shadow-xs: 0 1px 2px rgba(11, 37, 69, 0.04);
+  --shadow-sm: 0 2px 6px rgba(11, 37, 69, 0.04), 0 1px 2px rgba(11, 37, 69, 0.03);
+  --shadow-md: 0 10px 28px -12px rgba(11, 37, 69, 0.1), 0 2px 8px -2px rgba(11, 37, 69, 0.05);
+  --shadow-lg: 0 20px 44px -18px rgba(11, 37, 69, 0.16), 0 6px 18px -6px rgba(11, 37, 69, 0.08);
+  --shadow-hero: 0 24px 48px -20px rgba(6, 23, 45, 0.35), 0 8px 20px -10px rgba(11, 37, 69, 0.22);
+
+  /* Foco visível */
+  --focus-ring: 0 0 0 3px rgba(13, 148, 136, 0.45);
+  --focus-ring-light: 0 0 0 3px rgba(45, 212, 191, 0.7);
+
+  /* Espaçamento */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Largura máxima e layout */
+  --container-max: 1280px;
+
+  /* Transições */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-normal: 240ms;
+  --dur-slow: 360ms;
+}

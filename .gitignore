@@ -1,0 +1,20 @@
+# Dados locais, bancos SQLite, backups e logs (Etapa 02)
+data/
+*.db
+*.db-wal
+*.db-shm
+backups/
+logs/
+.env
+
+# Ambientes virtuais e cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Frontend / build
+node_modules/
+dist/

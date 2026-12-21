@@ -1,0 +1,277 @@
+﻿BURI TEMPO
+Comandos para o Codex • Etapas 01 a 10
+
+COMO USAR
+Mantenha os dez arquivos .md disponíveis no repositório do Buri Tempo
+ou anexe o arquivo correspondente ao enviar cada comando. Abra o mesmo
+projeto no Codex e envie um bloco por vez, em ordem. Copie apenas o texto
+entre as linhas de separação. Confira o resultado e as pendências antes
+de enviar a próxima etapa.
+
+Os 416 cenários da auditoria final já incluem os 356 das etapas 01 a 09
+e os 60 testes adicionais da etapa 10.
+
+01 | Interface e comparação de previsões
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_01.md
+e implemente todas as funcionalidades especificadas.
+
+Execute os testes, valide as integrações com dados reais,
+revise a interface, identifique e corrija eventuais erros
+e verifique todos os critérios de aceitação.
+
+Não encerre o trabalho apenas com o planejamento.
+Entregue a aplicação funcional e documentada.
+
+Não avance para a etapa 02.
+------------------------------------------------------------------------
+
+02 | Banco de dados e coleta automática
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_02.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise a implementação da primeira etapa,
+preservando suas funcionalidades e corrigindo eventuais
+inconsistências que possam comprometer a segunda etapa.
+
+Execute todos os testes, valide as integrações com dados
+reais, verifique a persistência dos dados, a coleta automática,
+os backups e o funcionamento do histórico de previsões.
+
+Identifique e corrija eventuais erros e funcionalidades
+pendentes antes de concluir.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não avance para a etapa 03.
+------------------------------------------------------------------------
+
+03 | Importação de dados meteorológicos históricos
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_03.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise a implementação das etapas 01 e 02,
+preservando suas funcionalidades, o banco de dados e os
+registros existentes.
+
+Implemente os mecanismos de importação histórica, validação,
+controle de qualidade, armazenamento, retomada de downloads
+e exploração dos dados pela interface.
+
+Execute a carga piloto com dados reais e todos os testes
+previstos no documento.
+
+Verifique a compatibilidade entre as três etapas, identifique
+e corrija eventuais erros e funcionalidades pendentes.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não avance para a etapa 04.
+------------------------------------------------------------------------
+
+04 | Estações meteorológicas e pluviômetros
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_04.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise as três etapas anteriores,
+preservando suas funcionalidades e os dados existentes.
+
+Pesquise e valide as fontes meteorológicas públicas e
+gratuitas disponíveis para Buri e região.
+
+Implemente os mecanismos de integração, coleta, importação,
+validação, armazenamento e visualização das medições reais.
+
+Execute a carga piloto e todos os testes previstos.
+
+Verifique a integração entre as quatro etapas, identifique
+e corrija eventuais erros e funcionalidades pendentes.
+
+Documente quais estações efetivamente forneceram dados
+reais e quais dependem de autorização ou intervenção manual.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não avance para a etapa 05.
+------------------------------------------------------------------------
+
+05 | Avaliação da precisão das previsões
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_05.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise as quatro etapas anteriores,
+preservando suas funcionalidades e os dados existentes.
+
+Implemente os mecanismos de avaliação da precisão das
+previsões, comparação dos modelos, análise estatística,
+auditoria dos cálculos e visualização dos resultados.
+
+Utilize os dados históricos e as medições reais disponíveis.
+Garanta que os modelos sejam comparados em condições
+equivalentes e que os resultados sejam reproduzíveis.
+
+Execute os 40 cenários de testes previstos e verifique
+a integração entre todas as etapas desenvolvidas.
+
+Identifique e corrija eventuais erros e funcionalidades
+pendentes antes de concluir.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não avance para a etapa 06.
+------------------------------------------------------------------------
+
+06 | Inteligência artificial meteorológica local
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_06.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise as cinco etapas anteriores,
+preservando suas funcionalidades e os dados existentes.
+
+Implemente os modelos de inteligência artificial,
+treinamento, validação temporal, calibração, inferência,
+monitoramento e controle de versões.
+
+Utilize os dados históricos e as medições reais disponíveis,
+garantindo que informações futuras não influenciem
+indevidamente o treinamento ou a avaliação dos modelos.
+
+Execute os 44 cenários de testes previstos e verifique
+a integração entre todas as etapas desenvolvidas.
+
+Identifique e corrija eventuais erros e funcionalidades
+pendentes antes de concluir.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não substitua a previsão operacional sem comprovação
+de melhoria e autorização para ativação.
+
+Não avance para a etapa 07.
+------------------------------------------------------------------------
+
+07 | Radar, satélite e previsão de curtíssimo prazo
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_07.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise as seis etapas anteriores,
+preservando suas funcionalidades e os dados existentes.
+
+Implemente a integração com radares meteorológicos e
+satélites, processamento geográfico, mapas animados,
+cálculo de deslocamento das precipitações e previsão
+de curtíssimo prazo.
+
+Utilize exclusivamente fontes públicas e gratuitas.
+
+Verifique a cobertura real de Buri e Aracaçu e valide
+a integração com dados meteorológicos reais.
+
+Execute os 48 cenários de testes previstos e verifique
+a integração entre todas as etapas desenvolvidas.
+
+Identifique e corrija eventuais erros e funcionalidades
+pendentes antes de concluir.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não avance para a etapa 08.
+------------------------------------------------------------------------
+
+08 | Central de avisos e notificações Web Push
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_08.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise as sete etapas anteriores,
+preservando suas funcionalidades e os dados existentes.
+
+Implemente a central de alertas meteorológicos, o motor
+de regras inteligentes, as notificações Web Push e as
+preferências individuais por dispositivo.
+
+Garanta a compatibilidade com iPhone, iPad, Android
+e computadores, respeitando as limitações de cada plataforma.
+
+Implemente mecanismos para impedir notificações duplicadas,
+desatualizadas ou fundamentadas em dados insuficientes.
+
+Execute os 52 cenários de testes previstos e verifique
+a integração entre todas as etapas desenvolvidas.
+
+Identifique e corrija eventuais erros e funcionalidades
+pendentes antes de concluir.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não avance para a etapa 09.
+------------------------------------------------------------------------
+
+09 | Tendências climáticas semanais, mensais e trimestrais
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_09.md
+e implemente todas as funcionalidades especificadas.
+
+Antes de iniciar, analise as oito etapas anteriores,
+preservando suas funcionalidades e os dados existentes.
+
+Implemente as previsões climáticas semanais, mensais
+e trimestrais, a análise das tendências de temperatura,
+precipitação e estiagem, os indicadores de incerteza
+e os boletins climáticos.
+
+Utilize exclusivamente fontes públicas e gratuitas.
+
+Execute os 56 cenários de testes previstos e verifique
+a integração entre todas as etapas desenvolvidas.
+
+Identifique e corrija eventuais erros e funcionalidades
+pendentes antes de concluir.
+
+Entregue a aplicação funcional, integrada e documentada.
+
+Não avance para a etapa 10.
+------------------------------------------------------------------------
+
+10 | Auditoria final, correções e preparação para uso contínuo
+------------------------------------------------------------------------
+Leia integralmente o arquivo Buri_Tempo_Codex_Etapa_10.md
+e execute a auditoria geral e definitiva do Buri Tempo.
+
+Revise integralmente as nove etapas anteriores, incluindo
+código-fonte, banco de dados, integrações, APIs, interface,
+modelos estatísticos, inteligência artificial, radares,
+satélites, notificações e previsões climáticas.
+
+Identifique e corrija todos os erros que encontrar.
+Implemente as funcionalidades obrigatórias que ficaram
+pendentes ou incompletas nas etapas anteriores.
+
+Execute os 416 cenários de testes consolidados,
+documentando individualmente os resultados.
+
+Revise o desempenho, a segurança, a estabilidade,
+a precisão dos cálculos e a integridade dos dados.
+
+Não se limite a identificar problemas ou sugerir soluções.
+Implemente as correções e execute novamente os testes.
+
+Preserve os dados existentes e mantenha a utilização
+exclusiva de fontes públicas e gratuitas.
+
+Ao final, entregue a aplicação integrada e funcional,
+o manual de instalação, o manual do usuário, os comandos
+consolidados e o relatório completo de auditoria.
+
+Informe expressamente todas as limitações que permanecerem.
+
+Não considere a aplicação integralmente aprovada enquanto
+existirem falhas críticas ou verificações obrigatórias
+pendentes.
+------------------------------------------------------------------------

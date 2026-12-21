@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "buri-tempo-backend"
+version = "0.2.0"
+description = "Backend local, coletor horário Open-Meteo e arquivo prospectivo de previsões do Buri Tempo."
+readme = "README.md"
+requires-python = ">=3.11"
+# Runtime usa apenas biblioteca padrão do Python (sqlite3, http.server, urllib, gzip, unittest).
+# Dependências opcionais ficam apenas para conveniência no Windows/testes.
+dependencies = []
+
+[project.optional-dependencies]
+windows = ["tzdata>=2024.1"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+buri-tempo = "buri_tempo.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["buri_tempo*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/backend"]
+pythonpath = ["src"]

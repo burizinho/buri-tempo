@@ -1,0 +1,143 @@
+BURI TEMPO — GUIA DE COMANDOS REAIS (ETAPAS 01–10)
+==================================================
+
+Requisitos verificados:
+- Node.js LTS (testado com v22.19.0) + npm (10.9.3)
+- Python 3.11+ (testado com 3.13.7, pure stdlib — zero pip obrigatório em runtime)
+
+No Windows PowerShell, execute a partir da raiz do repositório:
+  Set-Location "d:\Projetos Gui\Buri Tempo"
+  $env:PYTHONPATH = "src"
+
+No Linux/macOS (bash/zsh), substitua `$env:PYTHONPATH = "src"` por:
+  export PYTHONPATH=src
+
+
+1. INSTALAÇÃO E FRONTEND (PWA — ETAPA 01)
+-----------------------------------------
+npm ci                         # Instalação limpa e reproduzível
+npm run dev                    # Servidor de desenvolvimento (proxy /api -> 127.0.0.1:8000)
+npm run typecheck              # Checagem TypeScript estrita
+npm run lint                   # ESLint
+npm run test                   # Testes unitários Vitest (domínio, provedor, cache)
+npm run build                  # Build de produção + Service Worker (dist/)
+npm run preview                # Prévia local da build de produção
+
+
+2. BACKEND LOCAL, BANCO E COLETOR (ETAPA 02)
+--------------------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo migrate                 # Aplica migrações idempotentes v1–v8 (SQLite WAL)
+python -m buri_tempo doctor                  # Diagnóstico geral do ambiente e banco
+python -m buri_tempo collect                 # Executa um ciclo real Open-Meteo (Sede + Aracaçu)
+python -m buri_tempo status                  # Estado do coletor, cotas e última publicação
+python -m buri_tempo slots                   # Lista janelas/slots do coletor
+python -m buri_tempo serve                   # Sobe a API local em http://127.0.0.1:8000
+
+# Agendamento no Windows (opcional, confira com -DryRun antes):
+.\scripts\install-windows-tasks.ps1 -DryRun
+.\scripts\status-windows-tasks.ps1
+.\scripts\uninstall-windows-tasks.ps1
+
+
+3. ARQUIVO METEOROLÓGICO HISTÓRICO (ETAPA 03)
+---------------------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo archive catalog
+python -m buri_tempo archive plan --profile piloto --dry-run
+python -m buri_tempo archive plan --profile piloto --save
+python -m buri_tempo archive worker --until-idle
+python -m buri_tempo archive status --job-id <JOB_ID>
+python -m buri_tempo archive pause --job-id <JOB_ID>
+python -m buri_tempo archive resume --job-id <JOB_ID>
+python -m buri_tempo archive cancel --job-id <JOB_ID>
+python -m buri_tempo archive coverage
+python -m buri_tempo archive export --format csv --output arquivo-piloto.csv
+
+
+4. ESTAÇÕES METEOROLÓGICAS E PLUVIÔMETROS (ETAPA 04)
+----------------------------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo stations sources
+python -m buri_tempo stations list --point buri-sede --radius-km 50
+python -m buri_tempo stations preview --file ./exemplo.csv --source sp-aguas --station E5-051
+python -m buri_tempo stations import --file ./exemplo.csv --source sp-aguas --station E5-051
+python -m buri_tempo stations status
+python -m buri_tempo stations observations --station E5-051
+python -m buri_tempo stations coverage --point buri-sede
+python -m buri_tempo stations compatibility --point buri-sede
+
+
+5. AVALIAÇÃO DA PRECISÃO (ETAPA 05)
+-----------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo verify run --point buri-sede --source prospective_live --variable precipitation --threshold-mm 0.1
+python -m buri_tempo verify runs
+python -m buri_tempo verify metrics --run-id <RUN_ID>
+python -m buri_tempo verify pairs --run-id <RUN_ID>
+python -m buri_tempo verify ranking --run-id <RUN_ID>
+python -m buri_tempo verify export --run-id <RUN_ID> --format csv --output verificacao.csv
+
+
+6. IA METEOROLÓGICA LOCAL EM CPU (ETAPA 06)
+-------------------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo ml readiness --point buri-sede
+python -m buri_tempo ml train --point buri-sede --variable temperature_2m
+python -m buri_tempo ml models
+python -m buri_tempo ml shadow --model-id <MODEL_ID>
+python -m buri_tempo ml activate --model-id <MODEL_ID> --authorized
+python -m buri_tempo ml rollback --deployment-id <DEPLOYMENT_ID>
+python -m buri_tempo ml monitoring
+
+
+7. RADAR, SATÉLITE E NOWCASTING (ETAPA 07)
+------------------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo remote sources
+python -m buri_tempo remote status --point buri-sede
+python -m buri_tempo remote frames
+python -m buri_tempo remote nowcast --point buri-sede --method translation
+python -m buri_tempo remote arrival --point buri-sede --radius-km 10
+python -m buri_tempo remote verify --point buri-sede --method translation
+
+
+8. CENTRAL DE AVISOS E WEB PUSH DRY_RUN (ETAPA 08)
+--------------------------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo alerts rules
+python -m buri_tempo alerts evaluate --point buri-sede
+python -m buri_tempo alerts list --point buri-sede
+python -m buri_tempo alerts preferences
+python -m buri_tempo alerts push-status
+
+
+9. TENDÊNCIAS CLIMÁTICAS (ETAPA 09)
+-----------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo climate sources
+python -m buri_tempo climate status --point buri-sede
+python -m buri_tempo climate outlooks --point buri-sede --horizon seasonal
+python -m buri_tempo climate bulletin --point buri-sede
+
+
+10. BACKUP, RESTAURAÇÃO E AUDITORIA (ETAPAS 02 E 10)
+----------------------------------------------------
+$env:PYTHONPATH = "src"
+python -m buri_tempo backup
+python -m buri_tempo verify-backup --manifest <CAMINHO_DO_MANIFESTO>
+python -m buri_tempo restore --manifest <CAMINHO_DO_MANIFESTO> --dest <NOVA_PASTA_DESTINO>
+
+python -m buri_tempo audit doctor
+python -m buri_tempo audit inventory
+python -m buri_tempo audit restore-check
+
+
+11. SUÍTE COMPLETA DE TESTES AUTOMATIZADOS
+------------------------------------------
+# Frontend (Vitest)
+npm run test
+
+# Backend (Python unittest — Etapas 02 a 10)
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests/backend -v
