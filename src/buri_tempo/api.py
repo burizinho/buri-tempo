@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import sys
 import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -1018,6 +1019,15 @@ def make_handler(
     return BuriTempoHandler
 
 
+class LocalApiServer(ThreadingHTTPServer):
+    """Servidor local que não trata a desconexão do cliente como erro."""
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
+
+
 def create_server(
     repo: Repository,
     settings: Settings,
@@ -1028,4 +1038,4 @@ def create_server(
     bind_host = host or settings.api_host
     bind_port = port if port is not None else settings.api_port
     handler = make_handler(repo, settings, clock=clock)
-    return ThreadingHTTPServer((bind_host, bind_port), handler)
+    return LocalApiServer((bind_host, bind_port), handler)
