@@ -20,6 +20,7 @@ import { AlertsPanel } from './features/alerts/AlertsPanel.tsx';
 import { ArchiveExplorer } from './features/archive/ArchiveExplorer.tsx';
 import { ClimatePanel } from './features/climate/ClimatePanel.tsx';
 import { MlPanel } from './features/ml/MlPanel.tsx';
+import { RainDiaryPanel } from './features/rainDiary/RainDiaryPanel.tsx';
 import { RemotePanel } from './features/remote/RemotePanel.tsx';
 import { HistoryAndCollector } from './features/sources/HistoryAndCollector.tsx';
 import { SourcesAndMethod } from './features/sources/SourcesAndMethod.tsx';
@@ -27,7 +28,7 @@ import { StationsPanel } from './features/stations/StationsPanel.tsx';
 import { VerificationPanel } from './features/verification/VerificationPanel.tsx';
 import { useForecast } from './hooks/useForecast.ts';
 
-type ActiveSectionTab = 'forecast' | 'history' | 'archive' | 'stations' | 'verification' | 'ml' | 'remote' | 'alerts' | 'climate';
+type ActiveSectionTab = 'forecast' | 'rainDiary' | 'history' | 'archive' | 'stations' | 'verification' | 'ml' | 'remote' | 'alerts' | 'climate';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveSectionTab>('forecast');
@@ -99,6 +100,15 @@ export function App() {
               onClick={() => setActiveTab('forecast')}
             >
               Previsão atual
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'rainDiary'}
+              className="segmented-btn"
+              onClick={() => setActiveTab('rainDiary')}
+            >
+              Diário de chuva
             </button>
             <button
               type="button"
@@ -176,7 +186,9 @@ export function App() {
         </nav>
 
         <main id="conteudo-principal" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
-          {activeTab === 'climate' ? (
+          {activeTab === 'rainDiary' ? (
+            <RainDiaryPanel key={pointId} pointId={pointId} onSelectPoint={selectPoint} />
+          ) : activeTab === 'climate' ? (
             <ClimatePanel pointId={pointId} onSelectPoint={selectPoint} />
           ) : activeTab === 'alerts' ? (
             <AlertsPanel pointId={pointId} onSelectPoint={selectPoint} />

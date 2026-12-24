@@ -27,6 +27,7 @@ Se o backend Python (`python -m buri_tempo serve`) não estiver em execução, a
 6. **Radar e Satélite:** consulta fontes experimentais (`IPMet`, `INPE/CPTEC`, `GOES-19`) diferenciando `sem cobertura`, `dados antigos`, `sem sinal` e `movimento indeterminado`.
 7. **Avisos:** central local em modo seguro `dry_run` (nenhum push real é enviado por padrão).
 8. **Clima:** tendências semanais/mensais/trimestrais, tercis e boletim determinístico (`climate_bulletin`).
+9. **Diário de chuva:** anote às 7h a chuva das últimas 24 horas (use `0` se não choveu). A comparação usa a última previsão de até 24 h antes do início do período e só aponta o modelo que mais acerta após 20 dias comparados. Salvar de novo a mesma data corrige a leitura.
 
 ## Avisos oficiais
 

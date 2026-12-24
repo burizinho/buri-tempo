@@ -24,6 +24,7 @@ from buri_tempo.archive import (
 from buri_tempo.climate import ClimateService, ClimateValidationError
 from buri_tempo.config import POINTS, PRODUCTS, Settings
 from buri_tempo.ml import MlConflictError, MlService, MlValidationError
+from buri_tempo.rain_diary import RainDiaryService, RainDiaryValidationError
 from buri_tempo.remote import RemoteService, RemoteValidationError
 from buri_tempo.stations import (
     StationConflictError,
@@ -139,7 +140,8 @@ def make_handler(
             is_verification_run = path == "/api/v1/verification/runs"
             is_ml_post = path.startswith("/api/v1/ml/")
             is_alert_post = path in ("/api/v1/alerts/evaluate", "/api/v1/alert-preferences", "/api/v1/push/subscriptions")
-            if not is_archive and not is_station_import and not is_verification_run and not is_ml_post and not is_alert_post:
+            is_rain_diary = path == "/api/v1/rain-diary"
+            if not is_rain_diary and not is_archive and not is_station_import and not is_verification_run and not is_ml_post and not is_alert_post:
                 self._send_json(
                     HTTPStatus.METHOD_NOT_ALLOWED,
                     _json_error("METHOD_NOT_ALLOWED", "A API operacional é somente leitura (apenas GET)."),
@@ -152,6 +154,26 @@ def make_handler(
                     HTTPStatus.FORBIDDEN,
                     _json_error("ORIGIN_NOT_ALLOWED", "Origem CORS não autorizada para escrita local."),
                 )
+                return
+
+            if is_rain_diary:
+                try:
+                    body = self._read_json_body()
+                    if "mm" not in body:
+                        raise RainDiaryValidationError("Campo 'mm' obrigatório (use null para remover).")
+                    self._send_json(
+                        HTTPStatus.OK,
+                        RainDiaryService(repo).save_reading(
+                            str(body.get("pointId") or ""), str(body.get("date") or ""), body["mm"], now_utc=clock()
+                        ),
+                    )
+                except (RainDiaryValidationError, ArchiveValidationError) as exc:
+                    self._send_json(HTTPStatus.UNPROCESSABLE_ENTITY, _json_error("INVALID_RAIN_READING", str(exc)))
+                except Exception:
+                    self._send_json(
+                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                        _json_error("INTERNAL_ERROR", "Erro interno ao salvar a leitura."),
+                    )
                 return
 
             if is_alert_post:
@@ -596,6 +618,11 @@ def make_handler(
                     self._send_json(HTTPStatus.OK, a_svc.get_push_status())
                 else:
                     self._send_json(HTTPStatus.OK, a_svc.list_push_subscriptions())
+                return
+
+            # Diário de chuva
+            if path == "/api/v1/rain-diary":
+                self._send_json(HTTPStatus.OK, RainDiaryService(repo).get_diary(self._require_point(query)))
                 return
 
             # 15. Rotas GET somente leitura de Tendências Climáticas (Etapa 09)

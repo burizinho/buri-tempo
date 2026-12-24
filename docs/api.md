@@ -25,6 +25,8 @@ Endereço padrão: `http://127.0.0.1:8000` (apenas loopback local).
 | `GET /api/v1/publications/{id}/export` | Mesmo JSON acrescido de `products[...].rawResponse` (descomprimido do BLOB gzip) e `normalizedHours`. |
 | `GET /api/v1/revisions?point=buri-sede&product=gfs_global&valid_at=2026-12-21T19:00:00Z` | Evolução temporal de um produto para o mesmo instante de validade (`isLeadAhead` indica se disponível antes/no início do intervalo de chuva). |
 | `GET /api/v1/collector/status` | Estado geral (`healthy`, `delayed`, `paused_quota`, `failing`, `empty`), último ciclo, próximo slot devido, orçamento HTTP, cobertura por ponto, lacunas e erros recentes. Alias: `/api/v1/collector`. |
+| `GET /api/v1/rain-diary?point=buri-sede` | Leituras do diário de chuva (24 h até as 7h locais), total previsto por modelo no mesmo período e comparação. Modelo sem as 24 horas vem `null`. |
+| `POST /api/v1/rain-diary` | Salva ou corrige uma leitura: `{"pointId", "date": "AAAA-MM-DD", "mm"}`. `mm: null` remove a leitura e mantém o histórico. `422 INVALID_RAIN_READING` se inválida. |
 
 ## Códigos HTTP principais
 

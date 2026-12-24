@@ -1,3 +1,10 @@
+export { fetchRainDiary, saveRainReading } from './rainDiary.ts';
+export type {
+  RainDiaryItem,
+  RainDiaryModel,
+  RainDiaryRankingItem,
+  RainDiaryResponse,
+} from './rainDiary.ts';
 export {
   DEFAULT_LOCAL_API_BASE_URL,
   DEFAULT_LOCAL_API_TIMEOUT_MS,
