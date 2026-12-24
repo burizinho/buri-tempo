@@ -45,8 +45,11 @@ $settingsCollector = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleI
 Register-ScheduledTask -TaskName $CollectorTaskName -Action $actionCollector -Trigger $triggerCollector -Settings $settingsCollector -Force | Out-Null
 
 $actionApi = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c $envScript $ApiArgs" -WorkingDirectory $ProjectRoot
-$triggerApi = New-ScheduledTaskTrigger -AtLogOn
-$settingsApi = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
+# Sem -User o gatilho valeria para qualquer usuário e exigiria administrador.
+$currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$triggerApi = New-ScheduledTaskTrigger -AtLogOn -User $currentUser
+# Limite zero: o padrão do Windows encerraria a API após 3 dias.
+$settingsApi = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
 
 Register-ScheduledTask -TaskName $ApiTaskName -Action $actionApi -Trigger $triggerApi -Settings $settingsApi -Force | Out-Null
 
