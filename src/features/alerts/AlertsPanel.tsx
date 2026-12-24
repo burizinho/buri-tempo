@@ -134,6 +134,10 @@ export function AlertsPanel({ pointId, onSelectPoint }: AlertsPanelProps) {
         setErrorMsg(res.error.message);
         return;
       }
+      if (res.data.stalePointIds?.includes(pointId)) {
+        setErrorMsg('Previsão local com mais de 6 horas: avisos não avaliados. Execute o coletor e tente de novo.');
+        return;
+      }
       setStatusMsg(
         `Avaliação dry_run concluída: ${res.data.createdCount} novo(s), ${res.data.deduplicatedCount} deduplicado(s), ${res.data.suppressedQuietCount} em horário de silêncio.`,
       );

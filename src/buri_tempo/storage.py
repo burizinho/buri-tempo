@@ -20,7 +20,7 @@ from buri_tempo import (
     ORIGIN_PROSPECTIVE_LIVE,
     SCHEMA_VERSION,
 )
-from buri_tempo.config import ALL_VARIABLES, ATTRIBUTIONS, MODEL_PRODUCTS, POINTS, PRODUCTS
+from buri_tempo.config import ALL_VARIABLES, ATTRIBUTIONS, MODEL_PRODUCTS, POINTS, PRODUCTS, VARIABLES
 from buri_tempo.domain import compute_hourly_consensus, compute_publication_summary
 from buri_tempo.migrations import (
     LATEST_MIGRATION_VERSION,
@@ -38,6 +38,35 @@ from buri_tempo.time_utils import (
     parse_utc,
     utc_now,
 )
+
+
+def load_hourly_observations(
+    conn: sqlite3.Connection,
+    station_id: str,
+    variable: str,
+    from_date: str | None = None,
+    to_date: str | None = None,
+) -> dict[str, float]:
+    """Observações `valid` com a mesma duração da previsão horária, por instante UTC.
+
+    Totais diários (24 h) ficam de fora: não são comparáveis com o valor de uma hora.
+    """
+    duration = 0 if VARIABLES[variable].temporal_meaning == "instant" else 3600
+    clauses = [
+        "station_id = ?", "variable = ?", "quality = 'valid'", "value IS NOT NULL",
+        "strftime('%s', interval_end_utc) - strftime('%s', interval_start_utc) = ?",
+    ]
+    params: list[Any] = [station_id, variable, duration]
+    if from_date:
+        clauses.append("observed_at_utc >= ?")
+        params.append(f"{from_date}T00:00:00Z")
+    if to_date:
+        clauses.append("observed_at_utc <= ?")
+        params.append(f"{to_date}T23:59:59Z")
+    rows = conn.execute(
+        f"SELECT observed_at_utc, value FROM observations WHERE {' AND '.join(clauses)}", params
+    ).fetchall()
+    return {str(r["observed_at_utc"]): float(r["value"]) for r in rows}
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -638,16 +667,13 @@ class Repository:
                         json.dumps(h.field_quality, ensure_ascii=False),
                     )
                 )
+            # Colunas derivadas da mesma lista que ordena os valores: nunca escrever a ordem à mão.
+            columns = (
+                "snapshot_id", "valid_at_utc", "temporal_relation", *ALL_VARIABLES, "field_quality_json",
+            )
             conn.executemany(
-                """
-                INSERT INTO forecast_hours (
-                    snapshot_id, valid_at_utc, temporal_relation,
-                    temperature_2m, relative_humidity_2m, dew_point_2m,
-                    apparent_temperature, precipitation, precipitation_probability,
-                    pressure_msl, cloud_cover, wind_speed_10m, wind_direction_10m,
-                    wind_gusts_10m, shortwave_radiation, cape, field_quality_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
+                f"INSERT INTO forecast_hours ({', '.join(columns)}) "
+                f"VALUES ({', '.join('?' for _ in columns)})",
                 hour_rows,
             )
             conn.execute("COMMIT;")

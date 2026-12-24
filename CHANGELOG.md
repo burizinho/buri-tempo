@@ -2,6 +2,12 @@
 
 Todas as entregas seguem o roteiro oficial de 10 etapas (sem serviços pagos, sem `pickle`, sem envio real de Web Push e com preservação de dados públicos/auditáveis).
 
+## Não lançado — Correções de precisão, IA e avisos
+- **Gravação:** variáveis da previsão eram salvas em colunas trocadas (de `pressure_msl` a `cape`, e a probabilidade de chuva). O ciclo de 21/12/2026, único gravado antes da correção, foi reconstruído a partir dos payloads originais.
+- **Precisão e IA:** previsões emitidas depois do período observado e totais diários não entram mais nos pares; `leadHours` passa a valer para `prospective_live`; variável desconhecida é recusada.
+- **Avisos:** apenas horários futuros de publicações com até 6 h, com intervalo mínimo entre repetições.
+- **Exportação da Precisão:** inclui todos os pares (antes parava em 500).
+
 ## `v0.10.0` — Etapa 10: Auditoria final e operação
 - Módulo `src/buri_tempo/audit.py` e CLI `python -m buri_tempo audit {doctor|inventory|restore-check}`.
 - Teste integrado de ponta a ponta `tests/backend/test_etapa_10_integracao.py` (corte `as-of` `09:00` Buri, Brier `0,09`, revisão `0,2 → 0,5 mm`, ausência `83,33%`, isolamento Sede/Aracaçu).

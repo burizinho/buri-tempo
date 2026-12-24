@@ -35,6 +35,8 @@ export interface AlertEvaluateResponse {
   createdCount: number;
   deduplicatedCount: number;
   suppressedQuietCount: number;
+  /** Pontos não avaliados porque a última coleta tem mais de 6 h. */
+  stalePointIds?: PointId[];
   items: AlertEventItem[];
 }
 

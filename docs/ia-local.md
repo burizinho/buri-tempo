@@ -13,7 +13,7 @@ Implementada em Python puro (biblioteca padrão, CPU, **zero `pickle`**).
 ## Segurança e portão de ativação
 
 - Artefatos salvos estritamente em **JSON** com verificação de hash **SHA-256 antes de cada inferência**.
-- Validação cronológica em janela crescente (`3` dobras) sem vazamento temporal.
+- Validação cronológica em janela crescente (`3` dobras) sem vazamento temporal: só entram previsões disponíveis antes do período observado e medições com duração horária.
 - **Elegibilidade:** ganho relativo **`>= 2%`** sobre a referência e **IC 95% bootstrap pareado em blocos > 0**.
 - **Ativação nunca é automática:** exige `authorized: true` explícito.
 - **Auto-proteção:** 3 falhas técnicas consecutivas ou corrupção SHA-256 suspendem o deployment imediatamente e ativam fallback para a referência.

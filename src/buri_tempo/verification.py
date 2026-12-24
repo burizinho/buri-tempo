@@ -4,7 +4,8 @@ Garantias:
 - Nunca mistura reanálise com medição local de estação.
 - Nunca junta Buri Sede e Aracaçu sem filtro explícito.
 - Respeita corte temporal `as-of` rigoroso (`available_at_utc <= cutoff_utc`).
-- Usa apenas observações com `quality = 'valid'`.
+- Previsão emitida depois do início do período previsto nunca é avaliada.
+- Usa apenas observações com `quality = 'valid'` e duração horária (nunca totais diários).
 - `Brier` sempre na escala `0–1` (converte `% / 100`).
 - Guarda honesta de tamanho amostral: `amostra_insuficiente` quando `n < minSampleSize`.
 """
@@ -21,9 +22,9 @@ from typing import Any
 
 from buri_tempo import APP_VERSION, SCHEMA_VERSION
 from buri_tempo.archive import sanitize_csv_cell
-from buri_tempo.config import MODEL_PRODUCTS, POINTS
-from buri_tempo.storage import Repository
-from buri_tempo.time_utils import format_utc, parse_utc, utc_now
+from buri_tempo.config import MODEL_PRODUCTS, POINTS, VARIABLES
+from buri_tempo.storage import Repository, load_hourly_observations
+from buri_tempo.time_utils import format_utc, latest_causal_availability, parse_utc, utc_now
 
 ALLOWED_SOURCES = (
     "prospective_live",
@@ -172,6 +173,8 @@ class VerificationService:
             )
         station_id = str(spec.get("stationId") or self._default_station_for_point(point_id)).strip()
         variable = str(spec.get("variable") or "precipitation").strip()
+        if variable not in VARIABLES:
+            raise VerificationValidationError(f"Variável inválida para verificação: '{variable}'.")
         threshold_mm = float(spec.get("thresholdMm", 0.1))
         if threshold_mm < 0.0:
             raise VerificationValidationError("Limiar 'thresholdMm' não pode ser negativo.")
@@ -189,20 +192,7 @@ class VerificationService:
 
         conn = self.repo.connect()
         try:
-            # Carrega apenas observações 'valid' da estação selecionada
-            obs_clauses = ["station_id = ?", "variable = ?", "quality = 'valid'", "value IS NOT NULL"]
-            obs_params: list[Any] = [station_id, obs_var]
-            if from_date:
-                obs_clauses.append("observed_at_utc >= ?")
-                obs_params.append(f"{from_date}T00:00:00Z")
-            if to_date:
-                obs_clauses.append("observed_at_utc <= ?")
-                obs_params.append(f"{to_date}T23:59:59Z")
-            obs_rows = conn.execute(
-                f"SELECT observed_at_utc, value, quality FROM observations WHERE {' AND '.join(obs_clauses)}",
-                obs_params,
-            ).fetchall()
-            obs_by_time = {str(r["observed_at_utc"]): (float(r["value"]), str(r["quality"])) for r in obs_rows}
+            obs_by_time = load_hourly_observations(conn, station_id, obs_var, from_date, to_date)
 
             pairs_to_insert: list[dict[str, Any]] = []
             if source == "prospective_live":
@@ -225,18 +215,28 @@ class VerificationService:
                     """,
                     pub_params,
                 ).fetchall()
+                # Última previsão emitida antes do período previsto, com a antecedência mínima pedida
+                latest_allowed = {
+                    t: latest_causal_availability(
+                        t, VARIABLES[variable].temporal_meaning, max(0, lead_hours)
+                    )
+                    for t in obs_by_time
+                }
                 seen_pair: set[tuple[str, str]] = set()
                 for r in sn_rows:
                     model = str(r["model"])
                     valid_t = str(r["valid_at_utc"])
                     if valid_t not in obs_by_time:
                         continue
+                    available_t = str(r["available_at_utc"])
+                    if available_t > latest_allowed[valid_t]:
+                        continue
                     key = (model, valid_t)
                     if key in seen_pair:
                         continue
                     seen_pair.add(key)
                     fv = float(r["fval"])
-                    ov, oq = obs_by_time[valid_t]
+                    ov = obs_by_time[valid_t]
                     err = (fv - ov) if variable != "precipitation_probability" else None
                     abs_err = abs(err) if err is not None else None
                     cont = classify_contingency(fv, ov, threshold_mm) if variable == "precipitation" else None
@@ -249,14 +249,16 @@ class VerificationService:
                             "model": model,
                             "variable": variable,
                             "validAtUtc": valid_t,
-                            "forecastAvailableAtUtc": str(r["available_at_utc"]),
+                            "forecastAvailableAtUtc": available_t,
                             "forecastValue": fv,
                             "observedValue": ov,
                             "error": round(err, 4) if err is not None else None,
                             "absError": round(abs_err, 4) if abs_err is not None else None,
                             "contingency": cont,
-                            "observedQuality": oq,
-                            "leadHours": None,
+                            "observedQuality": "valid",
+                            "leadHours": int(
+                                (parse_utc(valid_t) - parse_utc(available_t)).total_seconds() // 3600
+                            ),
                         }
                     )
             else:
@@ -286,7 +288,7 @@ class VerificationService:
                         continue
                     seen_ar.add(key)
                     fv = float(r["fval"])
-                    ov, oq = obs_by_time[valid_t]
+                    ov = obs_by_time[valid_t]
                     err = (fv - ov) if variable != "precipitation_probability" else None
                     abs_err = abs(err) if err is not None else None
                     cont = classify_contingency(fv, ov, threshold_mm) if variable == "precipitation" else None
@@ -306,7 +308,7 @@ class VerificationService:
                             "error": round(err, 4) if err is not None else None,
                             "absError": round(abs_err, 4) if abs_err is not None else None,
                             "contingency": cont,
-                            "observedQuality": oq,
+                            "observedQuality": "valid",
                             "leadHours": lh,
                         }
                     )
@@ -475,6 +477,15 @@ class VerificationService:
         limit: int = 100,
         offset: int = 0,
     ) -> dict[str, Any]:
+        safe_lim = max(1, min(500, int(limit)))
+        safe_off = max(0, int(offset))
+        items, total = self._query_pairs(run_id, point_id, model, safe_lim, safe_off)
+        return {"runId": run_id, "items": items, "totalCount": total, "limit": safe_lim, "offset": safe_off}
+
+    def _query_pairs(
+        self, run_id: str, point_id: str | None, model: str | None, limit: int, offset: int
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Lê pares e o total; `limit=-1` traz todos (convenção do SQLite)."""
         self.repo.migrate()
         clauses = ["run_id = ?"]
         params: list[Any] = [run_id]
@@ -485,14 +496,12 @@ class VerificationService:
             clauses.append("model = ?")
             params.append(model)
         where = " AND ".join(clauses)
-        safe_lim = max(1, min(500, int(limit)))
-        safe_off = max(0, int(offset))
         conn = self.repo.connect()
         try:
             total = int(conn.execute(f"SELECT COUNT(*) FROM verification_pairs WHERE {where}", params).fetchone()[0])
             rows = conn.execute(
                 f"SELECT * FROM verification_pairs WHERE {where} ORDER BY valid_at_utc ASC, model ASC LIMIT ? OFFSET ?",
-                (*params, safe_lim, safe_off),
+                (*params, limit, offset),
             ).fetchall()
             items = [
                 {
@@ -514,7 +523,7 @@ class VerificationService:
                 }
                 for r in rows
             ]
-            return {"runId": run_id, "items": items, "totalCount": total, "limit": safe_lim, "offset": safe_off}
+            return items, total
         finally:
             conn.close()
 
@@ -568,7 +577,7 @@ class VerificationService:
         if run is None:
             raise VerificationValidationError("Execução de verificação não encontrada.")
         metrics = self.get_metrics(run_id)
-        pairs = self.get_pairs(run_id, limit=500, offset=0)
+        pairs, _ = self._query_pairs(run_id, None, None, limit=-1, offset=0)
 
         if fmt.lower() == "csv":
             buf = io.StringIO()
@@ -579,7 +588,7 @@ class VerificationService:
             ]
             writer = csv.DictWriter(buf, fieldnames=fields)
             writer.writeheader()
-            for item in pairs["items"]:
+            for item in pairs:
                 writer.writerow({k: sanitize_csv_cell(item[k]) for k in fields})
             return buf.getvalue(), "text/csv; charset=utf-8"
 
@@ -589,6 +598,6 @@ class VerificationService:
             "exportedAtUtc": format_utc(utc_now()),
             "run": run,
             "metrics": metrics["items"],
-            "pairs": pairs["items"],
+            "pairs": pairs,
         }
         return json.dumps(payload, indent=2, ensure_ascii=False), "application/json; charset=utf-8"

@@ -6,12 +6,16 @@ import hashlib
 import os
 import urllib.parse
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from buri_tempo.config import POINTS, POINT_IDS, TIMEZONE_LOCAL
 from buri_tempo.storage import Repository
-from buri_tempo.time_utils import LOCAL_TZ, format_utc, utc_now
+from buri_tempo.time_utils import LOCAL_TZ, format_utc, parse_utc, utc_now
+
+# Mesmo limite de "dados antigos" da interface (LIMITS.STALE_DATA_MINUTES)
+MAX_PUBLICATION_AGE = timedelta(minutes=360)
+FORECAST_HORIZON = timedelta(hours=24)
 
 SEVERITY_ORDER = {"info": 0, "aviso": 1, "alerta": 2, "critico": 3}
 
@@ -149,7 +153,7 @@ class AlertsService:
             conn.close()
 
     def evaluate(self, point_id: str | None = None, now_utc: datetime | None = None) -> dict[str, Any]:
-        """Avalia regras contra a última publicação local em modo `dry_run`."""
+        """Avalia as próximas 24 h da última publicação recente em modo `dry_run`."""
         self.repo.migrate()
         now = now_utc or utc_now()
         now_str = format_utc(now)
@@ -157,14 +161,19 @@ class AlertsService:
         in_quiet = is_in_quiet_hours(now, prefs["quietStartLocal"], prefs["quietEndLocal"])
         min_rank = SEVERITY_ORDER.get(prefs["minSeverity"], 0)
         targets = (point_id,) if point_id else POINT_IDS
-        rules = [r for r in self.get_rules()["items"] if r["enabled"]]
+        # O boletim climático tem geração própria; não é um limiar horário
+        rules = [
+            r for r in self.get_rules()["items"] if r["enabled"] and r["category"] != "climate_bulletin"
+        ]
+        horizon_end = format_utc(now + FORECAST_HORIZON)
 
         created: list[dict[str, Any]] = []
         dedup_count = 0
         quiet_count = 0
+        stale_points: list[str] = []
 
         if not prefs["enabled"]:
-            return {"evaluatedAtUtc": now_str, "transport": "dry_run", "createdCount": 0, "deduplicatedCount": 0, "suppressedQuietCount": 0, "items": []}
+            return {"evaluatedAtUtc": now_str, "transport": "dry_run", "createdCount": 0, "deduplicatedCount": 0, "suppressedQuietCount": 0, "stalePointIds": [], "items": []}
 
         conn = self.repo.connect()
         try:
@@ -174,13 +183,17 @@ class AlertsService:
                 pub = self.repo.get_latest_publication(pid)
                 if not pub or not pub.get("hours"):
                     continue
+                if now - parse_utc(pub["availableAtUtc"]) > MAX_PUBLICATION_AGE:
+                    stale_points.append(pid)
+                    continue
+                upcoming = [h for h in pub["hours"] if now_str < h["validAtUtc"] <= horizon_end]
                 for rule in rules:
                     if SEVERITY_ORDER.get(rule["severity"], 0) < min_rank:
                         continue
                     var = rule["variable"]
                     matched_hour = None
                     matched_val = None
-                    for h in pub["hours"][:24]:
+                    for h in upcoming:
                         val = h["precipitation"]["median"] if var == "precipitation" else h.get("scalars", {}).get(var, {}).get("median")
                         if val is not None and _compare(float(val), rule["operator"], rule["threshold"]):
                             matched_hour = h["validAtUtc"]
@@ -196,6 +209,23 @@ class AlertsService:
                         continue
 
                     suppressed = in_quiet and rule["severity"] != "critico"
+                    # Evento silenciado à noite não bloqueia o aviso quando o silêncio termina
+                    recent = conn.execute(
+                        """
+                        SELECT 1 FROM alert_events
+                        WHERE point_id = ? AND rule_id = ? AND triggered_at_utc > ?
+                          AND quiet_hours_suppressed <= ?
+                        LIMIT 1
+                        """,
+                        (
+                            pid, rule["id"],
+                            format_utc(now - timedelta(minutes=rule["cooldownMinutes"])),
+                            1 if suppressed else 0,
+                        ),
+                    ).fetchone()
+                    if recent is not None:
+                        dedup_count += 1
+                        continue
                     if suppressed:
                         quiet_count += 1
                     evt_id = f"alrt-{uuid.uuid4().hex[:12]}"
@@ -233,6 +263,7 @@ class AlertsService:
             "createdCount": len(created),
             "deduplicatedCount": dedup_count,
             "suppressedQuietCount": quiet_count,
+            "stalePointIds": stale_points,
             "items": created,
         }
 

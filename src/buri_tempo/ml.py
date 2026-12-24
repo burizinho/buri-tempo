@@ -21,9 +21,9 @@ import sqlite3
 import uuid
 from typing import Any
 
-from buri_tempo.config import MODEL_PRODUCTS, POINTS
-from buri_tempo.storage import Repository
-from buri_tempo.time_utils import format_utc, utc_now
+from buri_tempo.config import MODEL_PRODUCTS, POINTS, VARIABLES
+from buri_tempo.storage import Repository, load_hourly_observations
+from buri_tempo.time_utils import format_utc, latest_causal_availability, utc_now
 
 DEFAULT_MIN_PAIRS = 40
 ACTIVATION_MIN_RELATIVE_GAIN_PCT = 2.0
@@ -232,18 +232,13 @@ class MlService:
         obs_var = "precipitation" if variable == "precipitation_probability" else variable
         conn = self.repo.connect()
         try:
-            obs_rows = conn.execute(
-                """
-                SELECT observed_at_utc, value
-                FROM observations
-                WHERE station_id = ? AND variable = ? AND quality = 'valid' AND value IS NOT NULL
-                ORDER BY observed_at_utc ASC
-                """,
-                (st_id, obs_var),
-            ).fetchall()
-            if not obs_rows:
+            obs_map = load_hourly_observations(conn, st_id, obs_var)
+            if not obs_map:
                 return []
-            obs_map = {str(r["observed_at_utc"]): float(r["value"]) for r in obs_rows}
+            # Previsão emitida depois do início do período previsto vazaria o resultado
+            latest_allowed = {
+                t: latest_causal_availability(t, VARIABLES[variable].temporal_meaning) for t in obs_map
+            }
 
             if variable == "precipitation_probability":
                 fc_rows = conn.execute(
@@ -262,6 +257,8 @@ class MlService:
                 for r in fc_rows:
                     vt = str(r["valid_at_utc"])
                     if vt not in obs_map or vt in seen:
+                        continue
+                    if str(r["available_at_utc"]) > latest_allowed[vt]:
                         continue
                     seen.add(vt)
                     prob01 = max(0.0, min(1.0, float(r["fval"]) / 100.0))
@@ -294,7 +291,7 @@ class MlService:
             avail_map: dict[str, str] = {}
             for r in fc_rows:
                 vt = str(r["valid_at_utc"])
-                if vt not in obs_map:
+                if vt not in obs_map or str(r["available_at_utc"]) > latest_allowed[vt]:
                     continue
                 prod = str(r["product"])
                 grouped.setdefault(vt, {})

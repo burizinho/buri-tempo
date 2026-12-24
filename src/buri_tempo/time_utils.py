@@ -92,6 +92,17 @@ def interval_bounds(valid_at_utc: datetime, temporal_meaning: str) -> tuple[date
     return end - timedelta(hours=1), end
 
 
+def latest_causal_availability(
+    valid_at_utc: str, temporal_meaning: str, min_lead_hours: int = 0
+) -> str:
+    """Último instante em que uma previsão podia estar disponível sem conhecer o resultado.
+
+    Para métricas da hora anterior, o limite é o início do intervalo, não o fim.
+    """
+    start, _ = interval_bounds(parse_utc(valid_at_utc), temporal_meaning)
+    return format_utc(start - timedelta(hours=min_lead_hours))
+
+
 def classify_temporal_relation(
     valid_at_utc: datetime, reference_utc: datetime, is_interval_variable: bool = False
 ) -> str:
