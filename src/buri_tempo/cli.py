@@ -22,6 +22,7 @@ from buri_tempo.climate import ClimateService, ClimateValidationError
 from buri_tempo.collector import Collector
 from buri_tempo.config import POINT_IDS, load_settings
 from buri_tempo.ml import MlConflictError, MlService, MlValidationError
+from buri_tempo.operations import run_after_collect
 from buri_tempo.remote import RemoteService, RemoteValidationError
 from buri_tempo.stations import (
     StationConflictError,
@@ -284,6 +285,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             collector = Collector(repo=repo, settings=settings)
             pts = tuple(args.point) if args.point else None
             res = collector.run_once(trigger_type=args.trigger, points=pts)
+            # Com a trava ocupada, a outra coleta cuida da rotina
+            after = None
+            if res.outcome != "skipped_locked":
+                after = run_after_collect(repo, settings, collector.logger)
             _print_json(
                 {
                     "outcome": res.outcome,
@@ -296,6 +301,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "bytesRaw": res.bytes_raw,
                     "bytesCompressed": res.bytes_compressed,
                     "errorSummary": res.error_summary,
+                    "afterCollect": after,
                 }
             )
             return 0 if res.outcome in ("completed", "partial", "skipped_done", "skipped_locked") else 1

@@ -203,12 +203,14 @@ class AlertsService:
                         continue
 
                     event_key = f"{pid}|{rule['id']}|{matched_hour[:13]}"
-                    existing = conn.execute("SELECT id FROM alert_events WHERE event_key = ?", (event_key,)).fetchone()
-                    if existing is not None:
+                    suppressed = in_quiet and rule["severity"] != "critico"
+                    existing = conn.execute(
+                        "SELECT id, quiet_hours_suppressed FROM alert_events WHERE event_key = ?", (event_key,)
+                    ).fetchone()
+                    if existing is not None and (suppressed or not existing["quiet_hours_suppressed"]):
                         dedup_count += 1
                         continue
 
-                    suppressed = in_quiet and rule["severity"] != "critico"
                     # Evento silenciado à noite não bloqueia o aviso quando o silêncio termina
                     recent = conn.execute(
                         """
@@ -228,7 +230,7 @@ class AlertsService:
                         continue
                     if suppressed:
                         quiet_count += 1
-                    evt_id = f"alrt-{uuid.uuid4().hex[:12]}"
+                    evt_id = str(existing["id"]) if existing is not None else f"alrt-{uuid.uuid4().hex[:12]}"
                     title = f"{rule['name']} — {POINTS[pid].short_name}"
                     msg = f"Previsto {matched_val:.1f} ({rule['operator']} {rule['threshold']:.1f}) em {matched_hour}. Transporte: dry_run."
                     with conn:
@@ -238,6 +240,10 @@ class AlertsService:
                                 id, event_key, rule_id, point_id, severity, title, message,
                                 transport, quiet_hours_suppressed, triggered_at_utc, valid_at_utc
                             ) VALUES (?, ?, ?, ?, ?, ?, ?, 'dry_run', ?, ?, ?)
+                            ON CONFLICT(event_key) DO UPDATE SET
+                                message = excluded.message,
+                                quiet_hours_suppressed = excluded.quiet_hours_suppressed,
+                                triggered_at_utc = excluded.triggered_at_utc
                             """,
                             (evt_id, event_key, rule["id"], pid, rule["severity"], title, msg, 1 if suppressed else 0, now_str, matched_hour),
                         )
@@ -252,6 +258,7 @@ class AlertsService:
                             "eventKey": event_key, "transport": "dry_run",
                             "quietHoursSuppressed": suppressed, "triggeredAtUtc": now_str,
                             "validAtUtc": matched_hour,
+                            "variable": var, "value": matched_val,
                         }
                     )
         finally:
@@ -266,6 +273,18 @@ class AlertsService:
             "stalePointIds": stale_points,
             "items": created,
         }
+
+    def record_deliveries(self, event_ids: list[str], channel: str, status: str, now_utc: datetime) -> None:
+        """Registra o resultado de um envio real feito fora do modo `dry_run`."""
+        conn = self.repo.connect()
+        try:
+            with conn:
+                conn.executemany(
+                    "INSERT INTO alert_deliveries (event_id, channel, status, recorded_at_utc) VALUES (?, ?, ?, ?)",
+                    [(event_id, channel, status, format_utc(now_utc)) for event_id in event_ids],
+                )
+        finally:
+            conn.close()
 
     def get_push_status(self) -> dict[str, Any]:
         self.repo.migrate()

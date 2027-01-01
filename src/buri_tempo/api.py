@@ -1049,6 +1049,9 @@ def make_handler(
 class LocalApiServer(ThreadingHTTPServer):
     """Servidor local que não trata a desconexão do cliente como erro."""
 
+    # No Windows, SO_REUSEADDR deixaria duas instâncias dividirem a mesma porta.
+    allow_reuse_address = sys.platform != "win32"
+
     def handle_error(self, request: Any, client_address: Any) -> None:
         if isinstance(sys.exc_info()[1], ConnectionError):
             return

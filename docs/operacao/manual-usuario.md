@@ -25,7 +25,7 @@ Se o backend Python (`python -m buri_tempo serve`) não estiver em execução, a
 4. **Precisão:** calcula `MAE`, `RMSE`, viés (`previsto - observado`), `P90`, `Brier` (0–1) e `H/F/M/C` com corte `as-of` rigoroso. Não declara vencedor quando a amostra é insuficiente.
 5. **IA Local:** avalia prontidão, treina modelos leves em CPU (JSON + SHA-256) e exige autorização explícita para ativação.
 6. **Radar e Satélite:** consulta fontes experimentais (`IPMet`, `INPE/CPTEC`, `GOES-19`) diferenciando `sem cobertura`, `dados antigos`, `sem sinal` e `movimento indeterminado`.
-7. **Avisos:** central local em modo seguro `dry_run` (nenhum push real é enviado por padrão).
+7. **Avisos:** central local de avisos. Após cada coleta, os avisos novos aparecem como notificação do Windows, exceto no horário de silêncio. Nenhum push é enviado para fora do computador.
 8. **Clima:** tendências semanais/mensais/trimestrais, tercis e boletim determinístico (`climate_bulletin`).
 9. **Diário de chuva:** anote às 7h a chuva das últimas 24 horas (use `0` se não choveu). A comparação usa a última previsão de até 24 h antes do início do período e só aponta o modelo que mais acerta após 20 dias comparados. Salvar de novo a mesma data corrige a leitura.
 

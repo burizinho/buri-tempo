@@ -1370,7 +1370,7 @@ class Repository:
         now = utc_now()
         day_tag = now.strftime("%Y%m%d")
         if daily_dedup:
-            existing = sorted(dest_dir.glob(f"buri_tempo_backup_{day_tag}_*.manifest.json"))
+            existing = sorted(dest_dir.glob(f"buri_tempo_backup_{day_tag}T*.manifest.json"))
             if existing:
                 return json.loads(existing[-1].read_text(encoding="utf-8"))
 

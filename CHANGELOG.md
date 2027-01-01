@@ -2,7 +2,11 @@
 
 Todas as entregas seguem o roteiro oficial de 10 etapas (sem serviços pagos, sem `pickle`, sem envio real de Web Push e com preservação de dados públicos/auditáveis).
 
-## Não lançado — Diário de chuva e correções de precisão, IA e avisos
+## Não lançado — Avisos automáticos, operação contínua e diário de chuva
+- **Avisos automáticos:** cada coleta avalia as regras e mostra os avisos novos em uma notificação do Windows (`operations.py`). O envio fica registrado em `alert_deliveries` (canal `windows`).
+- **Silêncio noturno:** um aviso retido à noite é entregue quando o silêncio termina, mesmo que a hora prevista seja a mesma (antes era descartado como repetido).
+- **Backup diário:** feito após a primeira coleta do dia em `data/backups/diario`, com os 7 mais recentes mantidos. `backup --daily` passa a evitar de fato duas cópias no mesmo dia.
+- **API local:** a tarefa tenta iniciá-la a cada 5 minutos, roda sem janela e também na bateria. Duas instâncias não dividem mais a mesma porta.
 - **Diário de chuva:** nova aba para anotar a leitura das 7h e comparar com o total de 24 h previsto por cada modelo antes do período. O melhor modelo só é apontado a partir de 20 dias comparados (`rain_diary.py`, `/api/v1/rain-diary`, sem migração).
 - **Gravação:** variáveis da previsão eram salvas em colunas trocadas (de `pressure_msl` a `cape`, e a probabilidade de chuva). O ciclo de 21/12/2026, único gravado antes da correção, foi reconstruído a partir dos payloads originais.
 - **Precisão e IA:** previsões emitidas depois do período observado e totais diários não entram mais nos pares; `leadHours` passa a valer para `prospective_live`; variável desconhecida é recusada.

@@ -66,10 +66,11 @@ Os scripts em `scripts/` são idempotentes e **não** foram instalados automatic
   ```powershell
   .\scripts\install-windows-tasks.ps1 -DryRun
   ```
-- Instalar tarefas (`BuriTempo-Coletor-Horario` de hora em hora com `StartWhenAvailable` e `IgnoreNew`, e `BuriTempo-API-Local` no logon):
+- Instalar tarefas (`BuriTempo-Coletor-Horario` de hora em hora com `StartWhenAvailable` e `IgnoreNew`, e `BuriTempo-API-Local` no logon e a cada 5 minutos, para religar a API se ela cair):
   ```powershell
   .\scripts\install-windows-tasks.ps1
   ```
+- As tarefas rodam sem janela, por `scripts/tarefa.pyw`. A saída fica em `data/logs/tarefa-coletor.log` e `data/logs/api.log`. Para parar a API de propósito, desative a tarefa; encerrar só o processo faz com que ela volte em até 5 minutos.
 - Consultar estado das tarefas:
   ```powershell
   .\scripts\status-windows-tasks.ps1

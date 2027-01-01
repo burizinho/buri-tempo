@@ -2,6 +2,10 @@
 
 O banco principal fica em `data/buri_tempo.db` (SQLite em modo **WAL**). **Nunca** copie o arquivo `.db` com o backend escrevendo sem usar a API de backup consistente do SQLite.
 
+## Backup diário automático
+
+A primeira coleta do dia (UTC) grava um backup em `data/backups/diario` e mantém os 7 mais recentes. Os backups feitos à mão em `data/backups` nunca são apagados. Se faltar espaço em disco, o backup é pulado e o motivo aparece no evento `after_collect` do log.
+
 ## Criar backup consistente
 
 ```powershell
@@ -30,7 +34,7 @@ python -m buri_tempo restore --manifest <CAMINHO_DO_MANIFESTO> --dest .\data_res
 ```
 
 Depois de validar a restauração:
-1. Pare o processo `python -m buri_tempo serve` e qualquer tarefa agendada.
+1. Desative as tarefas `BuriTempo-Coletor-Horario` e `BuriTempo-API-Local` no Agendador e pare o processo `python -m buri_tempo serve`.
 2. Guarde o `data/` atual como cópia de segurança (ex.: `data_anterior`).
 3. Mova `data_restaurado` para `data`.
 4. Rode `python -m buri_tempo audit doctor` antes de reativar o servidor.
